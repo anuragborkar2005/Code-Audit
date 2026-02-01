@@ -2,16 +2,25 @@
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { useSignUp } from "@clerk/nextjs";
+import { useSession, useSignUp } from "@clerk/nextjs";
 import { OAuthStrategy } from "@clerk/types";
 import { AtomIcon, GithubIcon } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { redirect } from "next/navigation";
+import { useEffect, useState } from "react";
 
 export const SignupUI = () => {
     const { signUp } = useSignUp();
     const [isLoading, setLoading] = useState(false);
     const [error, setError] = useState("");
+
+    const { session } = useSession();
+
+    useEffect(() => {
+        if (session) {
+            redirect("/dashboard");
+        }
+    });
 
     const signUpWith = (strategy: OAuthStrategy) => {
         setLoading(true);
