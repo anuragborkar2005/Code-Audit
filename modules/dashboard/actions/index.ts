@@ -6,6 +6,42 @@ import {
 } from "@/modules/github/lib/github";
 import { Octokit } from "octokit";
 
+export const getContributionsStats = async () => {
+    try {
+        const token = await getGithubToken();
+        const octokit = new Octokit({ auth: token });
+        const { data: user } = await octokit.rest.users.getAuthenticated();
+
+        //TODO FETCH CONNECTED REPO FROM DB
+        const totalRepos = 30;
+
+        const username = user.login;
+
+        const calendar = await fetchUsersContributions(token, username);
+
+        if (!calendar) {
+            return null;
+        }
+        //eslint-disable-next-line
+        const contributions = calendar.weeks.flatMap((week: any) =>
+            //eslint-disable-next-line
+            week.contributionDays.map((day: any) => ({
+                date: day.date,
+                count: day.contributionCount,
+                level: Math.min(4, Math.floor(day.contributionCount / 3)),
+            })),
+        );
+
+        return {
+            contributions,
+            totalContributions: calendar.totalContributions,
+        };
+    } catch (error) {
+        console.error("Error fetching contribution stats:", error);
+        return null;
+    }
+};
+
 export const getDashboardStats = async () => {
     try {
         const token = await getGithubToken();
